@@ -9,12 +9,15 @@ packages = [{ include = "src" }]
 
 [tool.poetry.dependencies]
 python = "^3.15"
+requests = "^2.34.2"
+python-dotenv = "^1.2.4"
 
 [tool.poetry.group.lint.dependencies]
 flake8 = "^7.1.0"
 black = "^24.10.0"
 isort = "^5.13.2"
 mypy = "^1.13.0"
+types-requests = "^2.33.0.20261030"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^9.1.1"

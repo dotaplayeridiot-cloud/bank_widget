@@ -217,3 +217,55 @@ except ZeroDivisionError:
 `poetry run pytest -q` запускает все тесты и обновляет отчёт
 `coverage_html/index.html` с порогом покрытия 81%.
 Работа сдаётся отдельным PR из `feature/homework_11_2` в `develop`.
+
+## Домашняя работа 12.1: JSON и конвертация валют
+
+Установите зависимости: `poetry install`. Файл `data/operations.json`
+скачан без изменений из [материалов задания](https://drive.google.com/file/d/1C0bUdTxUhck-7BoqXSR1wIEp33BH5YXy/view).
+Он содержит 101 элемент, включая пустой словарь.
+
+`src.utils.load_transactions(path)` читает UTF-8 JSON и возвращает список
+словарей в исходном порядке. Для пустого, отсутствующего, повреждённого файла
+или корневого значения не-списка возвращается `[]`. Не-словари внутри списка
+пропускаются; пустые словари сохраняются. Ошибки доступа не скрываются.
+
+`src.external_api.convert_to_rub(transaction)` возвращает `float`.
+Для RUB запрос не нужен; USD/EUR конвертируются через
+[Exchange Rates Data API](https://marketplace.apilayer.com/exchangerates_data-api/tabs/api_docs)
+(`GET /convert`, заголовок `apikey`, таймаут 10 секунд).
+Используется текущий курс: историческая дата транзакции не передаётся.
+
+Перед конвертацией USD/EUR скопируйте `.env.example` в `.env` в корне проекта
+и заполните `EXCHANGE_RATES_API_KEY` своим ключом APILayer.
+Переменная окружения имеет приоритет перед файлом. Реальный ключ не входит
+в репозиторий; `.env` и его локальные варианты игнорируются Git.
+Без ключа конвертация валют выдаст `RuntimeError`; чтение JSON, RUB и тесты
+работают без ключа. Неподдерживаемая валюта и неверный ответ API вызывают
+`ValueError`, ошибки HTTP/сети передаются вызывающему коду.
+
+```python
+from src.external_api import convert_to_rub
+from src.utils import load_transactions
+
+transactions = load_transactions("data/operations.json")
+for transaction in transactions:
+    if "operationAmount" in transaction:
+        print(convert_to_rub(transaction))
+        break
+```
+
+Проверки:
+
+```bash
+poetry run pytest
+poetry run flake8 src tests
+poetry run mypy src tests
+poetry run isort --check-only src tests
+```
+
+Новые тесты используют `Mock`, `mock_open` и `patch` для файлов,
+окружения и HTTP-ответов. Проверяются USD/EUR/RUB, параметры запроса,
+загрузка ключа, ошибки сети/HTTP/JSON и некорректные ответы.
+Настоящие сетевые запросы в тестах не выполняются.
+HTML-отчёт покрытия: `coverage_html/index.html`.
+Новая работа сдаётся отдельным PR из `feature/homework_12_1` в `develop`.
