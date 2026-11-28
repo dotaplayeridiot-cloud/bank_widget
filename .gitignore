@@ -25,3 +25,12 @@ htmlcov/
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Runtime logs
+*.log
+mylog.txt
+
+# Local API credentials
+.env
+.env.*
+!.env.example
