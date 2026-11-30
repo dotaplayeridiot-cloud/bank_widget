@@ -27,6 +27,7 @@ htmlcov/
 Thumbs.db
 
 # Runtime logs
+logs/
 *.log
 mylog.txt
 
@@ -34,3 +35,6 @@ mylog.txt
 .env
 .env.*
 !.env.example
+
+# Local secrets of the development agent
+.secrets/
