@@ -21,6 +21,7 @@ poetry install --with dev,lint
 - `src/decorators.py` — декоратор `log` для записи вызовов функций.
 - `src/utils.py` — чтение JSON с транзакциями, логирование в `logs/utils.log`.
 - `src/external_api.py` — конвертация суммы транзакции в рубли.
+- `src/readers.py` — чтение операций из CSV- и XLSX-файлов.
 - `tests/` — проверки функций.
 
 ## Обработка операций
@@ -321,3 +322,45 @@ poetry run isort --check-only src tests
 Тесты `tests/test_logging.py` проверяют уровень логеров, наличие `file_handler`,
 режим перезаписи, состав формата и фактическое появление записей `INFO` и `ERROR`
 в файлах логов. Работа сдаётся отдельным PR из `feature/homework_12_2` в `develop`.
+
+## Домашняя работа 13.1: чтение CSV и Excel
+
+Модуль `src/readers.py` читает финансовые операции из табличных файлов через
+`pandas` и возвращает список словарей — по одному на каждую строку файла.
+
+- `read_csv_transactions(path)` — читает CSV через `pandas.read_csv`.
+- `read_excel_transactions(path)` — читает первый лист XLSX через `pandas.read_excel`.
+
+Аргумент — путь к файлу строкой или `Path`. Ключи словарей совпадают с названиями
+колонок, порядок строк сохраняется. Ошибки чтения (отсутствующий, пустой или
+повреждённый файл) не скрываются и передаются вызывающему коду.
+
+```python
+from src.readers import read_csv_transactions, read_excel_transactions
+
+csv_transactions = read_csv_transactions("data/transactions.csv")
+excel_transactions = read_excel_transactions("data/transactions_excel.xlsx")
+print(csv_transactions[0]["description"], excel_transactions[0]["amount"])
+```
+
+Файлы `data/transactions.csv` и `data/transactions_excel.xlsx` собраны из
+`data/operations.json`: 100 операций с плоской структурой `id`, `state`, `date`,
+`amount`, `currency_name`, `currency_code`, `from`, `to`, `description`.
+
+Зависимости `pandas` и `openpyxl` добавлены в `pyproject.toml`, `pandas-stubs` —
+в группу `lint`; `poetry.lock` обновлён.
+
+Тесты `tests/test_readers.py` подменяют `pandas.read_csv` и `pandas.read_excel`
+через `Mock` и `patch`: проверяются передача пути, преобразование в список
+словарей, проброс ошибок и чтение реальных файлов из `data/`.
+
+Проверки:
+
+```bash
+poetry run pytest
+poetry run flake8 src tests
+poetry run mypy src tests
+poetry run isort --check-only src tests
+```
+
+Работа сдаётся отдельным PR из `feature/homework_13_1` в `develop`.
